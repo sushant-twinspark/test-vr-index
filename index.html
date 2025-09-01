@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meta Quest 3 VR Exit UI</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-event-set-component@3.0.3/dist/aframe-event-set-component.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 90%;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .info-box {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .controller-diagram {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        
+        .controller {
+            background: rgba(20, 20, 30, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            width: 280px;
+            margin: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .controller h3 {
+            color: #ff9966;
+            margin-top: 0;
+        }
+        
+        .button {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #444;
+            color: white;
+            line-height: 50px;
+            text-align: center;
+            margin: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .button.a {
+            background: #3a86ff;
+        }
+        
+        .button.b {
+            background: #ff006e;
+        }
+        
+        .button.x {
+            background: #38b000;
+        }
+        
+        .button.y {
+            background: #ff9e00;
+        }
+        
+        .preview {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #vr-view {
+            width: 100%;
+            height: 400px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+        }
+        
+        .exit-ui {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            background: rgba(0, 0, 0, 0.85);
+            border-radius: 15px;
+            padding: 20px;
+            width: 250px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            border: 2px solid #3a86ff;
+            display: none;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+        
+        .exit-ui.visible {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .exit-title {
+            color: #3a86ff;
+            font-size: 1.4rem;
+            margin: 0 0 15px 0;
+        }
+        
+        .exit-button {
+            background: linear-gradient(to right, #ff5e62, #ff9966);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 80%;
+        }
+        
+        .exit-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 94, 98, 0.4);
+        }
+        
+        .exit-button.cancel {
+            background: linear-gradient(to right, #4b6cb7, #182848);
+        }
+        
+        .code-sample {
+            text-align: left;
+            background: #1e1e1e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .code-comment {
+            color: #6a9955;
+        }
+        
+        .code-keyword {
+            color: #c586c0;
+        }
+        
+        .code-function {
+            color: #dcdcaa;
+        }
+        
+        .code-string {
+            color: #ce9178;
+        }
+        
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .controller-diagram {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .controller {
+                width: 80%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Meta Quest 3 VR Exit UI</h1>
+        <p class="subtitle">Press the <span style="color: #3a86ff;">A button</span> on the right controller to show exit options</p>
+        
+        <div class="info-box">
+            <h2>Controller Layout</h2>
+            <div class="controller-diagram">
+                <div class="controller">
+                    <h3>Right Controller</h3>
+                    <div class="button a">A</div>
+                    <div class="button b">B</div>
+                    <p>Press <strong>A</strong> to show/hide the exit UI</p>
+                </div>
+                
+                <div class="controller">
+                    <h3>Left Controller</h3>
+                    <div class="button x">X</div>
+                    <div class="button y">Y</div>
+                    <p>Additional functionality can be added to these buttons</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="preview">
+            <h2>VR Preview</h2>
+            <p>This demo simulates the exit UI that appears when pressing the A button in VR mode</p>
+            
+            <div id="vr-view">
+                <a-scene embedded>
+                    <!-- Sky -->
+                    <a-sky color="#2c3e50"></a-sky>
+                    
+                    <!-- Ground -->
+                    <a-circle position="0 0 0" rotation="-90 0 0" radius="10" color="#7f8c8d"></a-circle>
+                    
+                    <!-- Example objects -->
+                    <a-box position="-2 0.5 -3" rotation="0 45 0" color="#3498db" animation="property: rotation; to: 0 405 0; loop: true; dur: 4000"></a-box>
+                    <a-sphere position="2 0.5 -3" radius="0.75" color="#e74c3c" animation="property: position; dir: alternate; to: 2 2 -3; loop: true; dur: 2000"></a-sphere>
+                    <a-cylinder position="0 0.5 -4" radius="0.5" height="1.5" color="#2ecc71" animation="property: rotation; to: 90 90 90; loop: true; dur: 3000"></a-cylinder>
+                    
+                    <!-- Camera -->
+                    <a-entity position="0 1.6 0">
+                        <a-camera>
+                            <a-cursor></a-cursor>
+                        </a-camera>
+                    </a-entity>
+                </a-scene>
+            </div>
+            
+            <!-- Exit UI -->
+            <div class="exit-ui" id="exit-ui">
+                <h3 class="exit-title">Exit VR Mode?</h3>
+                <p>Are you sure you want to exit the VR experience?</p>
+                <button class="exit-button" onclick="exitVR()">Yes, Exit VR</button>
+                <button class="exit-button cancel" onclick="hideExitUI()">Cancel</button>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h2>Implementation Code</h2>
+            <p>Here's the JavaScript code needed to implement the A button exit functionality:</p>
+            
+            <div class="code-sample">
+                <pre><code><span class="code-comment">// Listen for A button press on the right controller</span>
+<span class="code-keyword">const</span> rightController = document.querySelector(<span class="code-string">'[oculus-touch-controls="hand: right"]'</span>);
+
+rightController.addEventListener(<span class="code-string">'abuttondown'</span>, <span class="code-keyword">function</span>(<span class="code-function">event</span>) {
+    <span class="code-comment">// Toggle exit UI visibility</span>
+    <span class="code-keyword">const</span> exitUI = document.getElementById(<span class="code-string">'exit-ui'</span>);
+    exitUI.classList.toggle(<span class="code-string">'visible'</span>);
+});
+
+<span class="code-comment">// Function to exit VR mode</span>
+<span class="code-keyword">function</span> <span class="code-function">exitVR</span>() {
+    <span class="code-keyword">if</span> (AFRAME.scenes[0].is(<span class="code-string">'vr-mode'</span>)) {
+        AFRAME.scenes[0].exitVR();
+    }
+    hideExitUI();
+}
+
+<span class="code-comment">// Function to hide the exit UI</span>
+<span class="code-keyword">function</span> <span class="code-function">hideExitUI</span>() {
+    <span class="code-keyword">const</span> exitUI = document.getElementById(<span class="code-string">'exit-ui'</span>);
+    exitUI.classList.remove(<span class="code-string">'visible'</span>);
+}</code></pre>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Meta Quest 3 VR Exit UI Demo | Created with A-Frame</p>
+    </footer>
+
+    <script>
+        // Simulate A button press to show exit UI
+        document.addEventListener('keydown', function(event) {
+            // Press 'A' key to simulate the A button on controller
+            if (event.key === 'a' || event.key === 'A') {
+                const exitUI = document.getElementById('exit-ui');
+                exitUI.classList.toggle('visible');
+            }
+        });
+        
+        // Function to exit VR mode
+        function exitVR() {
+            if (document.querySelector('a-scene').is('vr-mode')) {
+                document.querySelector('a-scene').exitVR();
+            }
+            hideExitUI();
+            alert('Exiting VR mode...');
+        }
+        
+        // Function to hide the exit UI
+        function hideExitUI() {
+            const exitUI = document.getElementById('exit-ui');
+            exitUI.classList.remove('visible');
+        }
+        
+        // Add event listeners for controller buttons in a real VR environment
+        document.querySelector('a-scene').addEventListener('loaded', function() {
+            // This would be the actual implementation in a VR environment
+            /*
+            const rightController = document.querySelector('[oculus-touch-controls="hand: right"]');
+            
+            rightController.addEventListener('abuttondown', function(event) {
+                const exitUI = document.getElementById('exit-ui');
+                exitUI.classList.toggle('visible');
+            });
+            */
+        });
+    </script>
+</body>
+</html>
